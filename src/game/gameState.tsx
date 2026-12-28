@@ -1,4 +1,5 @@
-import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from "react";
+import { useProgress } from "@/progress/ProgressProvider";
 import { COLLECTIONS, getCollection } from "@/data/cards";
 import { evaluate, pointsFor, summarize, xpFor } from "@/game/scoring";
 import type { AnswerOption, Card, CardResult, Collection, Outcome, Phase, Summary } from "@/types/game";
@@ -41,9 +42,15 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const [results, setResults] = useState<CardResult[]>([]);
   const [elapsed, setElapsed] = useState(0);
 
+  const { answerCard, saveMatch } = useProgress();
+  const matchId = useRef<string | null>(null);
+  const advancing = useRef(false);
+
   const current = cards[index] ?? cards[0]!;
 
   const start = useCallback(() => {
+    matchId.current = crypto.randomUUID();
+    advancing.current = false;
     setIndex(0);
     setSelected(null);
     setOutcome(null);
@@ -56,6 +63,8 @@ export function GameProvider({ children }: { children: ReactNode }) {
 
   const answer = useCallback(
     (option: AnswerOption | null) => {
+      if (option !== null) answerCard(current.id);
+      advancing.current = false;
       const result = evaluate(option, current.correctAnswer);
       setSelected(option);
       setOutcome(result);
@@ -63,13 +72,14 @@ export function GameProvider({ children }: { children: ReactNode }) {
       setStreak((s) => (result === "CORRECTO" ? s + 1 : 0));
       setPhase("reveal");
     },
-    [current],
+    [current, answerCard],
   );
 
   const consultSource = useCallback(() => setSourceConsulted(true), []);
 
   const next = useCallback(() => {
-    if (!outcome) return;
+    if (!outcome || advancing.current) return;
+    advancing.current = true;
     const nextStreak = outcome === "CORRECTO" ? streak : 0;
     const entry: CardResult = {
       cardId: current.id,
@@ -80,17 +90,19 @@ export function GameProvider({ children }: { children: ReactNode }) {
       sourceConsulted,
       streakAfter: nextStreak,
     };
-    setResults([...results, entry]);
+    const completedResults = [...results, entry];
+    setResults(completedResults);
     setSelected(null);
     setOutcome(null);
     setSourceConsulted(false);
     if (index + 1 >= cards.length) {
+      if (matchId.current) saveMatch({ id: matchId.current, collectionId, results: completedResults });
       setPhase("results");
     } else {
       setIndex(index + 1);
       setPhase("play");
     }
-  }, [outcome, streak, current, selected, sourceConsulted, results, index, cards.length]);
+  }, [outcome, streak, current, selected, sourceConsulted, results, index, cards.length, collectionId, saveMatch]);
 
   const reset = useCallback(() => {
     setPhase("home");

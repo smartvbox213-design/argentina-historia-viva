@@ -1,5 +1,7 @@
+import { Link } from "@tanstack/react-router";
+import { sectionLinkClass } from "@/components/game/section-ui";
 import { useGame } from "@/game/gameState";
-import { Button, Eyebrow, LockedCard, Screen } from "@/components/game/ui";
+import { Button, Eyebrow, Screen } from "@/components/game/ui";
 
 export function HomeScreen() {
   const { goTo } = useGame();
@@ -21,8 +23,8 @@ export function HomeScreen() {
         </div>
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
-        <LockedCard title="Explorar Argentina" note="Bloqueado" />
-        <LockedCard title="Mi progreso" note="Bloqueado" />
+        <Link to="/explorar" search={{}} className={sectionLinkClass}><span className="font-serif text-lg">Explorar Argentina</span><span className="mt-1 block text-xs uppercase tracking-[0.2em] text-sol">Lugares, personajes y eventos →</span></Link>
+        <Link to="/progreso" search={{}} className={sectionLinkClass}><span className="font-serif text-lg">Mi progreso</span><span className="mt-1 block text-xs uppercase tracking-[0.2em] text-sol">Tu recorrido y descubrimientos →</span></Link>
       </div>
     </Screen>
   );

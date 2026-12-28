@@ -1,3 +1,5 @@
+import { Link } from "@tanstack/react-router";
+import { sectionLinkClass } from "@/components/game/section-ui";
 import { useGame } from "@/game/gameState";
 import { Button, Eyebrow, LockedCard, Screen } from "@/components/game/ui";
 
@@ -24,7 +26,7 @@ export function ModeSelectionScreen() {
         </span>
       </button>
       <div className="grid gap-4 sm:grid-cols-2">
-        <LockedCard title="EXPLORAR ARGENTINA" />
+        <Link to="/explorar" search={{}} className={sectionLinkClass}><h3 className="font-serif text-lg">EXPLORAR ARGENTINA</h3><span className="mt-1 block text-xs uppercase tracking-[0.2em] text-sol">Consultar →</span></Link>
         <LockedCard title="DESAFÍO" />
         <LockedCard title="COOPERATIVO" />
         <LockedCard title="MODO AULA" />
